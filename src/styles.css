@@ -1,0 +1,109 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --primary: #e94560;
+  --secondary: #16213e;
+  --bg-dark: #1a1a2e;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background: radial-gradient(circle at top left, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+  color: white;
+  font-family: 'Inter', sans-serif;
+  min-height: 100vh;
+}
+
+/* Global SVG fix for giant icons if tailwind fails to load early */
+svg {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+svg.h-4 { height: 1rem !important; }
+svg.w-4 { width: 1rem !important; }
+svg.h-5 { height: 1.25rem !important; }
+svg.w-5 { width: 1.25rem !important; }
+svg.h-6 { height: 1.5rem !important; }
+svg.w-6 { width: 1.5rem !important; }
+svg.h-8 { height: 2rem !important; }
+svg.w-8 { width: 2rem !important; }
+svg.h-10 { height: 2.5rem !important; }
+svg.w-10 { width: 2.5rem !important; }
+svg.h-12 { height: 3rem !important; }
+svg.w-12 { width: 3rem !important; }
+
+.main-nav {
+  background: rgba(0, 0, 0, 0.8);
+  backdrop-filter: blur(10px);
+  padding: 1rem 2rem;
+  border-bottom: 1px solid rgba(233, 69, 96, 0.3);
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+}
+
+.nav-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.logo {
+  color: #e94560;
+  font-weight: 900;
+  font-size: 1.5rem;
+  text-decoration: none;
+  letter-spacing: 2px;
+}
+
+.nav-links {
+  display: flex;
+  gap: 2rem;
+}
+
+.nav-links a {
+  color: white;
+  text-decoration: none;
+  font-weight: 500;
+  transition: color 0.3s;
+  font-size: 0.9rem;
+  text-transform: uppercase;
+}
+
+.nav-links a:hover, .nav-links a.active {
+  color: #e94560;
+}
+
+select, 
+select option,
+.calc-container select,
+.app-teambuilder select {
+  color: #ffffff !important;
+  background-color: #1a1a2e !important;
+}
+
+select:focus {
+  outline: 2px solid #e94560;
+}
+
+main {
+  min-height: calc(100vh - 70px);
+  padding: 2rem 0;
+}
+
+.app-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 1rem;
+}

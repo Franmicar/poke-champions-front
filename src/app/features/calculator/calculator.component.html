@@ -1,0 +1,93 @@
+<div class="calc-container">
+  <div class="glass-panel">
+    <header class="calc-header">
+      <h1>CHAMPIONS CALCULATOR</h1>
+      <div class="field-settings">
+        <!-- Field settings like Weather, Terrain, etc. -->
+        <button class="btn-field">Field Settings</button>
+      </div>
+    </header>
+
+    <div class="calc-grid">
+      <!-- Attacker Section -->
+      <section class="poke-section attacker">
+        <div class="poke-card">
+          <div class="poke-image">
+            <img [src]="getPokemonSprite(attacker.name)" [alt]="attacker.name">
+          </div>
+            <div class="poke-info">
+              <select [(ngModel)]="attacker.name" (change)="onPokemonChange('attacker')" class="poke-search">
+                <option value="">Seleccionar Pokémon</option>
+                <option *ngFor="let p of pokemons" [value]="p.name">{{p.name}}</option>
+              </select>
+              <div class="type-badges">
+              <span *ngFor="let type of attacker.types" [class]="'type-' + type.toLowerCase()">{{type}}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="stats-panel">
+          <div class="stat-row" *ngFor="let stat of statKeys">
+            <label>{{stat.toUpperCase()}}</label>
+            <input type="number" [(ngModel)]="$any(attacker.evs)[stat]" (input)="recalculate()">
+            <div class="stat-bar">
+              <div class="bar-fill" [style.width]="getStatBarWidth(attacker, $any(stat))"></div>
+            </div>
+            <span class="final-stat">{{getFinalStat(attacker, $any(stat))}}</span>
+          </div>
+        </div>
+
+        <div class="moves-panel">
+          <div class="move-slot" *ngFor="let i of [0,1,2,3]">
+             <select [(ngModel)]="attacker.moves[i]" (change)="recalculate()" class="move-search">
+               <option value="">Seleccionar Movimiento</option>
+               <option *ngFor="let m of getFilteredMoves(attacker.name)" [value]="m.name">{{m.name}}</option>
+             </select>
+          </div>
+        </div>
+      </section>
+
+      <!-- Results Section -->
+      <section class="results-section">
+        <div class="damage-display">
+          <div class="damage-percent">{{result?.koChance || '0%'}}</div>
+          <p class="damage-range">{{result?.description || 'Select moves to calculate'}}</p>
+        </div>
+        <div class="health-viz">
+           <div class="health-bar defender-health">
+              <div class="health-fill" [style.width]="defender.hpPercent + '%'"></div>
+           </div>
+        </div>
+      </section>
+
+      <!-- Defender Section -->
+      <section class="poke-section defender">
+        <div class="poke-card">
+          <div class="poke-image">
+             <img [src]="getPokemonSprite(defender.name)" [alt]="defender.name">
+          </div>
+          <div class="poke-info">
+            <select [(ngModel)]="defender.name" (change)="onPokemonChange('defender')" class="poke-search">
+              <option value="">Seleccionar Pokémon</option>
+              <option *ngFor="let p of pokemons" [value]="p.name">{{p.name}}</option>
+            </select>
+            <div class="type-badges">
+              <span *ngFor="let type of defender.types" [class]="'type-' + type.toLowerCase()">{{type}}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="stats-panel">
+          <div class="stat-row" *ngFor="let stat of statKeys">
+            <label>{{stat.toUpperCase()}}</label>
+            <input type="number" [(ngModel)]="$any(defender.evs)[stat]" (input)="recalculate()">
+            <div class="stat-bar">
+              <div class="bar-fill" [style.width]="getStatBarWidth(defender, $any(stat))"></div>
+            </div>
+            <span class="final-stat">{{getFinalStat(defender, $any(stat))}}</span>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
