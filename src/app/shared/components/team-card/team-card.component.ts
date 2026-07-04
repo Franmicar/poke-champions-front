@@ -108,7 +108,7 @@ import { TranslatePipe } from '@ngx-translate/core';
               <!-- Movimientos (solo nombres) -->
               <div class="pt-2 border-t border-slate-800/50 space-y-0.5">
                 @for (move of p.moves.slice(0,4); track $index) {
-                  <p class="text-[7px] font-bold text-slate-500 truncate">{{ (move | translate) || '---' }}</p>
+                  <p class="text-[7px] font-bold text-slate-500 truncate">{{ getMoveLabel(move) || '---' }}</p>
                 }
                 @for (empty of emptyMoves(p.moves.length); track $index) {
                   <p class="text-[7px] font-bold text-slate-700 truncate">---</p>
@@ -141,6 +141,7 @@ export class TeamCardComponent implements OnInit {
 
   natures: Nature[] = [];
   itemList = signal<any[]>([]);
+  moveList = signal<any[]>([]);
 
   statKeys = [
     { label: 'PS',        key: 'hp'  },
@@ -154,6 +155,14 @@ export class TeamCardComponent implements OnInit {
   ngOnInit() {
     this.calcService.getNatures().subscribe(data => this.natures = data);
     this.calcService.getItems().subscribe(items => this.itemList.set(items));
+    this.calcService.getMoves().subscribe(moves => this.moveList.set(moves));
+  }
+
+  getMoveLabel(moveKey: string): string {
+    if (!moveKey) return '---';
+    const list = this.moveList();
+    const found = list.find(m => m.key === moveKey || m.name?.toLowerCase() === moveKey.toLowerCase());
+    return found?.name || moveKey;
   }
 
   getSprite(pokeKey: string): string {

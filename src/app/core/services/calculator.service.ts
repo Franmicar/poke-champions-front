@@ -21,13 +21,21 @@ export interface Pokemon {
 }
 
 export interface Move {
-  name: string;
-  key: string;
-  type: string;
-  category: string;
-  power: number;
-  accuracy: number;
-  pp: number;
+  name: string;       // Spanish name (primary display)
+  nameEn?: string;    // English name
+  key: string;        // English slug: "flamethrower"
+  type: string;       // English type: "fire"
+  category: string;   // "physical" | "special" | "status"
+  power: number | null;
+  powerMin?: number | null;
+  powerMax?: number | null;
+  accuracy: number | null;
+  pp: number | null;
+  minHits?: number | null;
+  maxHits?: number | null;
+  priority?: number;
+  available?: boolean;
+  moveClass?: string;
   flags: any;
 }
 

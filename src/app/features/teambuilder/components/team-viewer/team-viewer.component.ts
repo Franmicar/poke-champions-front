@@ -128,7 +128,7 @@ import { CalculatorService, Move, Nature } from '../../../../core/services/calcu
                     <div class="bg-slate-950/40 border border-slate-800 rounded-xl px-4 py-2 hover:border-indigo-500/30 transition-colors flex items-stretch gap-3">
                       <!-- Columna izquierda: nombre + stats -->
                       <div class="flex-1 flex flex-col justify-center">
-                        <span class="text-xs font-bold text-slate-200">{{ (p.moves[mSlot] | translate) || '---' }}</span>
+                        <span class="text-xs font-bold text-slate-200">{{ getMoveInfo(p.moves[mSlot])?.name || '---' }}</span>
                         @if (getMoveInfo(p.moves[mSlot]); as mi) {
                           <div class="flex gap-3 mt-1">
                             <span class="text-[8px] font-black text-slate-500 uppercase">{{ 'ui.moves.power' | translate }}: <span class="text-white">{{ mi.power || '---' }}</span></span>
