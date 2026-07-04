@@ -2,9 +2,15 @@
   <div class="nav-container">
     <a routerLink="/" class="logo">POKEMON CHAMPIONS</a>
     <div class="nav-links">
-      <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}">Home</a>
-      <a routerLink="/teambuilder" routerLinkActive="active">Teambuilder</a>
-      <a routerLink="/calculator" routerLinkActive="active">Calculator</a>
+      <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}">{{ 'ui.navbar.home' | translate }}</a>
+      <a routerLink="/teambuilder" routerLinkActive="active">{{ 'ui.navbar.teambuilder' | translate }}</a>
+      <a routerLink="/calculator" routerLinkActive="active">{{ 'ui.navbar.calculator' | translate }}</a>
+      
+      <div class="lang-selector">
+        <button [class.active]="currentLang() === 'en-US'" (click)="switchLanguage('en-US')">EN</button>
+        <button [class.active]="currentLang() === 'es-ES'" (click)="switchLanguage('es-ES')">ES</button>
+        <button [class.active]="currentLang() === 'es-LA'" (click)="switchLanguage('es-LA')">LAT</button>
+      </div>
     </div>
   </div>
 </nav>

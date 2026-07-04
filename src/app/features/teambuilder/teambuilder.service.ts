@@ -39,35 +39,40 @@ export class TeambuilderService {
     // Initial Load
     this.initializeTeams();
 
-    // Auto-save effect (LocalStorage fallback)
+    // Auto-save effect (LocalStorage - Always backup)
     if (isPlatformBrowser(this.platformId)) {
       effect(() => {
-        const user = this.auth.user();
-        if (!user) {
-          localStorage.setItem('pokemon_teams', JSON.stringify(this.teamsSignal()));
-        }
+        const teams = this.teamsSignal();
+        localStorage.setItem('pokemon_teams', JSON.stringify(teams));
       });
     }
   }
 
   private async initializeTeams() {
     if (isPlatformBrowser(this.platformId)) {
+      // 1. Cargar SIEMPRE primero de LocalStorage para respuesta inmediata
+      const saved = localStorage.getItem('pokemon_teams');
+      if (saved) {
+        try {
+          this.teamsSignal.set(JSON.parse(saved));
+        } catch (e) {
+          console.error('Error al parsear equipos locales', e);
+        }
+      }
+
+      // 2. Si hay usuario, intentar sincronizar con el servidor
       const user = this.auth.user();
       if (user) {
-        // Load from DB
-        this.http.get<Team[]>(`${this.apiUrl}?userId=${user.id}`).subscribe(teams => {
-          this.teamsSignal.set(teams);
-        });
-      } else {
-        // Load from LocalStorage
-        const saved = localStorage.getItem('pokemon_teams');
-        if (saved) {
-          try {
-            this.teamsSignal.set(JSON.parse(saved));
-          } catch (e) {
-            this.teamsSignal.set([]);
+        this.http.get<Team[]>(`${this.apiUrl}?userId=${user.id}`).subscribe({
+          next: (teams) => {
+            if (teams && teams.length > 0) {
+              this.teamsSignal.set(teams);
+            }
+          },
+          error: (err) => {
+            console.warn('Servidor no disponible, usando copia local segura.');
           }
-        }
+        });
       }
     }
   }
@@ -76,31 +81,49 @@ export class TeambuilderService {
     const user = this.auth.user();
     if (!user) return;
 
-    const teamData = { ...team, userId: user.id };
-    
-    // If it has a MongoDB ID, update. Otherwise, create.
-    if (team._id) {
-      return firstValueFrom(this.http.put(`${this.apiUrl}/${team._id}`, teamData));
-    } else {
-      const saved = await firstValueFrom(this.http.post<Team>(this.apiUrl, teamData));
-      // Update local signal with the new ID from DB
-      this.teamsSignal.update(teams => teams.map(t => t.id === team.id ? saved : t));
-      return saved;
+    try {
+      const teamData = { ...team, userId: user.id };
+      
+      if (team._id) {
+        return await firstValueFrom(this.http.put(`${this.apiUrl}/${team._id}`, teamData));
+      } else {
+        const saved = await firstValueFrom(this.http.post<Team>(this.apiUrl, teamData));
+        this.teamsSignal.update(teams => teams.map(t => t.id === team.id ? saved : t));
+        return saved;
+      }
+    } catch (error) {
+      console.warn('Fallo en sincronización con el servidor, guardando en local...', error);
+      return null;
     }
   }
 
   getPokemonSprites(species: string) {
-    const p = this.pokemonListSignal().find(p => p.name === species);
-    const id = species.toLowerCase().replace(/[^a-z0-9]/g, '');
+    if (!species) return { sprite3d: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/poke-ball.png', spriteIcon: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/poke-ball.png' };
+    
+    // La especie es la clave completa 'pokemon.pikachu'
+    const p = this.pokemonListSignal().find(p => p.key === species || p.name === species);
+    
+    if (p && (p.sprite3d || p.spriteIcon)) {
+      return {
+        sprite3d: p.sprite3d || p.spriteIcon || '',
+        spriteIcon: p.spriteIcon || p.sprite3d || ''
+      };
+    }
+
+    // Fallback si no está en la lista o no tiene sprites
+    const id = species.includes('.') ? species.split('.')[1] : species;
+    const cleanId = id.toLowerCase().replace(/_/g, '-');
+    
     return {
-      sprite3d: p?.sprite3d || `https://play.pokemonshowdown.com/sprites/ani/${id}.gif`,
-      spriteIcon: p?.spriteIcon || `https://play.pokemonshowdown.com/sprites/dex/${id}.png`
+      sprite3d: `https://play.pokemonshowdown.com/sprites/ani/${cleanId}.gif`,
+      spriteIcon: `https://play.pokemonshowdown.com/sprites/dex/${cleanId}.png`
     };
   }
 
-  getItemSprite(item: string) {
-    if (!item) return '';
-    const cleanItem = item.toLowerCase().replace(/[^a-z0-9]/g, '');
+  getItemSprite(itemKey: string) {
+    if (!itemKey) return '';
+    const id = itemKey.includes('.') ? itemKey.split('.')[1] : itemKey;
+    const cleanItem = id.replace(/_/g, '');
     return `https://play.pokemonshowdown.com/sprites/itemicons/${cleanItem}.png`;
   }
 
@@ -129,18 +152,31 @@ export class TeambuilderService {
     this.viewMode.set(mode);
   }
 
-  createTeam(name: string = 'Nuevo Equipo', format: string = '[gen9] championships') {
+  createTeam(name: string = 'Nuevo Equipo', format: string = 'Combates Individuales'): Team {
     const newTeam: Team = {
       id: Math.random().toString(36).substring(2, 9),
       name,
       format,
-      pokemon: []
+      pokemon: [{
+        species: '',
+        nickname: '',
+        item: '',
+        ability: '',
+        nature: 'Neutral',
+        evs: { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 },
+        moves: [],
+        gender: 'M'
+      }]
     };
-    this.teamsSignal.update(teams => [...teams, newTeam]);
-    this.selectTeam(newTeam.id!);
     
-    // Save to DB if logged in
+    this.teamsSignal.update(teams => [newTeam, ...teams]);
     this.saveToDB(newTeam);
+
+    // Salto directo al editor del primer Pokémon
+    setTimeout(() => {
+      this.selectPokemonAndEdit(newTeam.id!, 0);
+    }, 0);
+
     return newTeam;
   }
 

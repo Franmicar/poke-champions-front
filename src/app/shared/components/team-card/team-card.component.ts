@@ -1,123 +1,132 @@
-import { Component, Input, Output, EventEmitter, inject, OnInit } from '@angular/core';
+ import { Component, Input, Output, EventEmitter, inject, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Team } from '../../../core/models/pokemon.model';
+import { Team, PokemonData } from '../../../core/models/pokemon.model';
 import { TeambuilderService } from '../../../features/teambuilder/teambuilder.service';
 import { AppCardComponent } from '../card/card.component';
 import { CalculatorService, Nature } from '../../../core/services/calculator.service';
+import { TranslatePipe } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-team-card',
   standalone: true,
-  imports: [CommonModule, AppCardComponent],
+  imports: [CommonModule, AppCardComponent, TranslatePipe],
   template: `
     <app-card [hoverable]="true" (click)="onSelect.emit(team.id!)" class="group relative bg-[#0B1221]/40 border-slate-800/60 hover:border-indigo-500/50 transition-all duration-500 overflow-hidden">
-      <div class="flex flex-col gap-8 p-4">
-        
-        <!-- DIV SUPERIOR: Información y Acciones -->
-        <div class="flex justify-between items-end border-b border-slate-800/40 pb-6">
-          <div class="space-y-3">
-            @if (team.format.toLowerCase().includes('doubles')) {
-              <span class="inline-flex px-2 py-1 bg-orange-500/10 text-orange-400 text-[10px] font-black rounded uppercase tracking-[0.15em] border border-orange-500/20 shadow-sm shadow-orange-500/5">
-                Combates Dobles
-              </span>
-            } @else {
-              <span class="inline-flex px-2 py-1 bg-cyan-500/10 text-cyan-400 text-[10px] font-black rounded uppercase tracking-[0.15em] border border-cyan-500/20 shadow-sm shadow-cyan-500/5">
-                Combates Individuales
-              </span>
-            }
-            <h3 class="text-3xl font-black text-white group-hover:text-indigo-400 transition-colors truncate tracking-tight">
-              {{ team.name || 'Equipo sin nombre' }}
-            </h3>
-          </div>
+      <div class="flex flex-col gap-6 p-4">
 
-          <div class="flex items-center gap-6">
-             <div class="text-right">
-                <p class="text-[10px] font-black text-slate-600 uppercase tracking-widest mb-1">Última edición</p>
-                <p class="text-sm font-bold text-slate-400">Hace 2h</p>
-             </div>
-             <div class="flex gap-2">
-               <button (click)="handleDuplicate($event)" class="w-12 h-12 flex items-center justify-center rounded-2xl bg-slate-900/50 text-slate-400 hover:bg-indigo-600 hover:text-white transition-all border border-slate-800 group/btn">
-                  <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 group-hover/btn:scale-110 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7v8a2 2 0 002 2h6M8 7V5a2 2 0 012-2h4.586a1 1 0 01.707.293l4.414 4.414a1 1 0 01.293.707V15a2 2 0 01-2 2h-2M8 7H6a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2v-2" />
-                  </svg>
-               </button>
-               <button (click)="handleDelete($event)" class="w-12 h-12 flex items-center justify-center rounded-2xl bg-slate-900/50 text-slate-400 hover:bg-red-600 hover:text-white transition-all border border-slate-800 group/btn">
-                  <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 group-hover/btn:scale-110 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                  </svg>
-               </button>
-             </div>
+        <!-- DIV SUPERIOR: Nombre del equipo + acciones -->
+        <div class="flex justify-between items-end border-b border-slate-800/40 pb-4">
+          <div class="space-y-2">
+             @if (team.format.toLowerCase().includes('doubles')) {
+               <span class="inline-flex px-2 py-1 bg-orange-500/10 text-orange-400 text-[10px] font-black rounded uppercase tracking-[0.15em] border border-orange-500/20">
+                 {{ 'ui.teambuilder.doubles' | translate }}
+               </span>
+             } @else {
+               <span class="inline-flex px-2 py-1 bg-cyan-500/10 text-cyan-400 text-[10px] font-black rounded uppercase tracking-[0.15em] border border-cyan-500/20">
+                 {{ 'ui.teambuilder.singles' | translate }}
+               </span>
+             }
+             <h3 class="text-2xl font-black text-white group-hover:text-indigo-400 transition-colors truncate tracking-tight">
+               {{ team.name || ('ui.teambuilder.untitled_team' | translate) }}
+             </h3>
+          </div>
+          <div class="flex gap-2">
+            <button (click)="handleDuplicate($event)" class="w-10 h-10 flex items-center justify-center rounded-xl bg-slate-900/50 text-slate-400 hover:bg-indigo-600 hover:text-white transition-all border border-slate-800">
+               <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7v8a2 2 0 002 2h6M8 7V5a2 2 0 012-2h4.586a1 1 0 01.707.293l4.414 4.414a1 1 0 01.293.707V15a2 2 0 01-2 2h-2M8 7H6a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2v-2" />
+               </svg>
+            </button>
+            <button (click)="handleDelete($event)" class="w-10 h-10 flex items-center justify-center rounded-xl bg-slate-900/50 text-slate-400 hover:bg-red-600 hover:text-white transition-all border border-slate-800">
+               <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+               </svg>
+            </button>
           </div>
         </div>
 
-        <!-- DIV INFERIOR: Resumen de Pokémon -->
-        <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-4">
+        <!-- DIV INFERIOR: Grid de Pokémon -->
+        <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3">
           @for (p of team.pokemon; track $index) {
-            <div (click)="editPokemon($event, $index)" class="flex flex-col bg-slate-900/20 rounded-[24px] border border-slate-800/30 p-4 hover:bg-indigo-600/10 transition-all group/pkmn cursor-pointer">
-              <!-- Pokemon Sprite & Item -->
-              <div class="relative w-full aspect-square flex items-center justify-center mb-4 bg-slate-950/40 rounded-2xl border border-slate-800/50 overflow-hidden">
+            <div (click)="editPokemon($event, $index)" class="flex flex-col bg-slate-900/30 rounded-2xl border border-slate-800/40 p-3 hover:bg-indigo-600/10 hover:border-indigo-500/30 transition-all group/pkmn cursor-pointer text-left">
+
+              <!-- Sprite con sexo (↖), tipos (↗) y objeto (↘) -->
+              <div class="relative w-full aspect-square flex items-center justify-center mb-3 bg-slate-950/50 rounded-xl border border-slate-800/50 overflow-hidden">
                 <div class="absolute inset-0 bg-indigo-500/5 opacity-0 group-hover/pkmn:opacity-100 transition-opacity"></div>
-                <img [src]="getSprite(p.species)" class="w-20 h-20 object-contain drop-shadow-[0_10px_20px_rgba(0,0,0,0.5)] group-hover/pkmn:scale-110 transition-transform duration-500" [alt]="p.species">
-                @if (p.item) {
-                  <div class="absolute bottom-2 right-2 w-8 h-8 bg-slate-900/90 backdrop-blur-md rounded-xl border border-slate-700/50 flex items-center justify-center p-1 shadow-2xl">
-                    <img [src]="getItemSprite(p.item)" class="w-full h-full object-contain" [title]="p.item">
+                <img [src]="getSprite(p.species)" class="w-16 h-16 object-contain drop-shadow-2xl group-hover/pkmn:scale-110 transition-transform duration-500" [alt]="p.species | translate">
+
+                <!-- Sexo arriba izquierda -->
+                @if (p.gender === 'M') {
+                  <span class="absolute top-1 left-1.5 text-sm font-black text-blue-400 z-20 leading-none">&#9794;</span>
+                } @else if (p.gender === 'F') {
+                  <span class="absolute top-1 left-1.5 text-sm font-black text-pink-400 z-20 leading-none">&#9792;</span>
+                }
+
+                <!-- Tipos arriba derecha -->
+                <div class="absolute top-1 right-1 flex flex-col gap-0.5 z-20">
+                  @for (type of getTypes(p.species); track type) {
+                    <img [src]="getTypeIcon(type)" [title]="type | translate" class="h-4 w-auto object-contain drop-shadow-md">
+                  }
+                </div>
+
+                <!-- Objeto abajo derecha (solo imagen) -->
+                @if (p.item && getItemSprite(p.item)) {
+                  <div class="absolute bottom-1 right-1 w-7 h-7 bg-slate-900/90 backdrop-blur-sm rounded-lg border border-slate-700/50 flex items-center justify-center p-0.5 z-20">
+                    <img [src]="getItemSprite(p.item)" class="w-full h-full object-contain" [title]="p.item | translate">
                   </div>
                 }
               </div>
-              
-              <!-- Characteristics -->
-              <div class="space-y-3">
-                <h4 class="text-sm font-black text-white truncate">{{ p.species || 'Vacío' }}</h4>
-                <div class="space-y-2">
-                   <div class="flex items-center gap-1.5">
-                      <span class="text-[8px] font-black text-slate-600 uppercase tracking-tighter w-8">ABI:</span>
-                      <span class="text-[9px] font-bold text-slate-400 truncate">{{ p.ability || '---' }}</span>
-                   </div>
-                    <!-- Naturaleza y Efectos -->
-                    <div class="space-y-1 pt-3 border-t border-slate-800/50">
-                       <div class="flex items-center gap-2 mb-2">
-                          <p class="text-[9px] font-black text-indigo-400 uppercase tracking-widest">{{ p.nature }}</p>
-                          <div class="flex gap-2">
-                             @if (getNatureInfo(p).up) {
-                               <span class="text-[8px] font-black text-emerald-400 px-1.5 py-0.5 bg-emerald-500/10 rounded border border-emerald-500/20">▲ {{ getNatureInfo(p).up }}</span>
-                             }
-                             @if (getNatureInfo(p).down) {
-                               <span class="text-[8px] font-black text-rose-500 px-1.5 py-0.5 bg-rose-500/10 rounded border border-rose-500/20">▼ {{ getNatureInfo(p).down }}</span>
-                             }
-                          </div>
-                       </div>
-                       <div class="grid grid-cols-1 gap-1">
-                         @for (stat of ['HP', 'Atk', 'Def', 'SpA', 'SpD', 'Spe']; track stat) {
-                           <div class="flex items-center justify-between">
-                              <div class="flex items-center gap-1">
-                                 <span class="text-[8px] font-black text-slate-500 uppercase w-5">{{ formatStat(stat) }}</span>
-                                 @if (getNatureEffect(p, stat) === 'up') {
-                                   <span class="text-[9px] font-black text-emerald-400 drop-shadow-[0_0_3px_rgba(52,211,153,0.4)]">▲</span>
-                                 } @else if (getNatureEffect(p, stat) === 'down') {
-                                   <span class="text-[9px] font-black text-rose-500 drop-shadow-[0_0_3px_rgba(244,63,94,0.4)]">▼</span>
-                                 }
-                              </div>
-                              <div class="flex items-center gap-1.5">
-                                 <span class="text-[10px] font-black text-white">{{ calculateStat(p, stat) }}</span>
-                                 @if (p.evs[stat.toLowerCase()] > 0) {
-                                   <span class="text-[8px] font-bold text-indigo-400 opacity-80">(+{{ p.evs[stat.toLowerCase()] }})</span>
-                                 }
-                              </div>
-                           </div>
-                         }
-                      </div>
-                   </div>
-                </div>
+
+              <!-- Apodo + habilidad + naturaleza -->
+              <div class="space-y-1 mb-2">
+                <h4 class="text-[10px] font-black text-white truncate">{{ (p.nickname || (p.species | translate)) || ('ui.common.empty' | translate) }}</h4>
+                <p class="text-[8px] font-bold text-slate-500 truncate">{{ (p.ability | translate) || '---' }}</p>
+                <p class="text-[8px] font-black text-indigo-400">{{ p.nature | translate }}</p>
               </div>
+
+              <!-- Stats -->
+              <div class="space-y-0.5 mb-2 pt-2 border-t border-slate-800/50">
+                @for (stat of statKeys; track stat.key) {
+                  <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-0.5">
+                      <span class="text-[7px] font-black text-slate-600 uppercase w-8 leading-none">{{ stat.label }}</span>
+                      @if (getNatureEffect(p, stat.key) === 'up') {
+                        <span class="text-[8px] font-black text-emerald-400">▲</span>
+                      } @else if (getNatureEffect(p, stat.key) === 'down') {
+                        <span class="text-[8px] font-black text-rose-500">▼</span>
+                      }
+                    </div>
+                    <div class="flex items-center gap-0.5">
+                      <span class="text-[9px] font-black text-white">{{ calculateStat(p, stat.key) }}</span>
+                      @if ((p.evs[stat.key] || 0) > 0) {
+                        <span class="text-[7px] font-bold text-indigo-400">(+{{ p.evs[stat.key] }})</span>
+                      }
+                    </div>
+                  </div>
+                }
+              </div>
+
+              <!-- Movimientos (solo nombres) -->
+              <div class="pt-2 border-t border-slate-800/50 space-y-0.5">
+                @for (move of p.moves.slice(0,4); track $index) {
+                  <p class="text-[7px] font-bold text-slate-500 truncate">{{ (move | translate) || '---' }}</p>
+                }
+                @for (empty of emptyMoves(p.moves.length); track $index) {
+                  <p class="text-[7px] font-bold text-slate-700 truncate">---</p>
+                }
+              </div>
+
             </div>
           }
-          @for (empty of [].constructor(6 - team.pokemon.length); track $index) {
-            <div class="flex flex-col items-center justify-center aspect-[1/1.4] bg-slate-950/20 border border-dashed border-slate-800/30 rounded-[24px]">
-              <div class="w-1.5 h-1.5 bg-slate-800 rounded-full mb-2"></div>
-              <span class="text-[9px] font-bold text-slate-700 uppercase tracking-[0.2em]">Slot Vacío</span>
+
+          <!-- Slots vacíos -->
+          @for (empty of emptySlots(team.pokemon.length); track $index) {
+            <div class="flex flex-col items-center justify-center aspect-[1/1.6] bg-slate-950/20 border border-dashed border-slate-800/30 rounded-2xl">
+              <div class="w-1.5 h-1.5 bg-slate-800 rounded-full mb-1"></div>
+              <span class="text-[8px] font-bold text-slate-700 uppercase tracking-[0.2em]">{{ 'ui.teambuilder.empty_slot' | translate }}</span>
             </div>
           }
         </div>
+
       </div>
     </app-card>
   `
@@ -131,102 +140,104 @@ export class TeamCardComponent implements OnInit {
   @Output() onDuplicate = new EventEmitter<string>();
 
   natures: Nature[] = [];
-  private natureMap: Record<string, string> = {
-    'firme': 'Adamant', 'audaz': 'Brave', 'fuerte': 'Hardy', 'huraña': 'Lonely', 'pícara': 'Naughty',
-    'osada': 'Bold', 'dócil': 'Docile', 'agitada': 'Impish', 'floja': 'Lax', 'relajada': 'Relaxed',
-    'modesta': 'Modest', 'afable': 'Mild', 'tímida': 'Bashful', 'alocada': 'Rash', 'mansa': 'Quiet',
-    'serena': 'Calm', 'gentil': 'Gentle', 'amable': 'Careful', 'rara': 'Quirky', 'grosera': 'Sassy',
-    'miedosa': 'Timid', 'activa': 'Hasty', 'alegre': 'Jolly', 'ingenua': 'Naive', 'seria': 'Serious'
-  };
+  itemList = signal<any[]>([]);
+
+  statKeys = [
+    { label: 'PS',        key: 'hp'  },
+    { label: 'ATK',       key: 'atk' },
+    { label: 'DEF',       key: 'def' },
+    { label: 'ATK.ESP',   key: 'spa' },
+    { label: 'DEF.ESP',   key: 'spd' },
+    { label: 'VEL',       key: 'spe' },
+  ];
 
   ngOnInit() {
     this.calcService.getNatures().subscribe(data => this.natures = data);
+    this.calcService.getItems().subscribe(items => this.itemList.set(items));
   }
 
-  getSprite(species: string) {
-    if (!species) return 'assets/placeholder.png';
-    let id = species.toLowerCase()
-      .replace(' de alola', '-alola')
-      .replace(' de galar', '-galar')
-      .replace(' de hisui', '-hisui')
-      .replace('(', '-')
-      .replace(')', '')
-      .replace(/\s+/g, '-');
-    
-    // Formas de Rotom para Showdown
-    if (id.includes('calor')) id = 'rotom-heat';
-    if (id.includes('lavado')) id = 'rotom-wash';
-    if (id.includes('frío')) id = 'rotom-frost';
-    if (id.includes('corte')) id = 'rotom-mow';
-    if (id.includes('ventilador')) id = 'rotom-fan';
-    
-    return `https://play.pokemonshowdown.com/sprites/dex/${id}.png`;
+  getSprite(pokeKey: string): string {
+    if (!pokeKey) return 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/poke-ball.png';
+    const sprites = this.teambuilder.getPokemonSprites(pokeKey);
+    return sprites.sprite3d || sprites.spriteIcon || '';
   }
 
-  getItemSprite(item: string) {
-    if (!item || item === 'Ninguno') return 'assets/items/none.png';
-    const cleanItem = item.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '');
-    return `https://play.pokemonshowdown.com/sprites/itemicons/${cleanItem}.png`;
+  getTypes(pokeKey: string): string[] {
+    const p = this.teambuilder.pokemonList().find(p => p.key === pokeKey || p.name === pokeKey);
+    return p?.types || [];
   }
 
-  formatStat(stat: string): string {
-    const map: any = { 'hp': 'HP', 'atk': 'Atk', 'def': 'Def', 'spa': 'SpA', 'spd': 'SpD', 'spe': 'Spe' };
-    return map[stat.toLowerCase()] || stat;
+  getTypeIcon(typeKey: string): string {
+    if (!typeKey) return '';
+    const type = typeKey.includes('.') ? typeKey.split('.')[1] : typeKey;
+    const map: Record<string, string> = {
+      'normal': '/assets/types/normal.svg',   'fire': '/assets/types/fire.svg',
+      'water': '/assets/types/water.svg',     'grass': '/assets/types/grass.svg',
+      'electric': '/assets/types/electric.svg','ice': '/assets/types/ice.svg',
+      'fighting': '/assets/types/fighting.svg','poison': '/assets/types/poison.svg',
+      'ground': '/assets/types/ground.svg',   'flying': '/assets/types/flying.svg',
+      'psychic': '/assets/types/psychic.svg', 'bug': '/assets/types/bug.svg',
+      'rock': '/assets/types/rock.svg',       'ghost': '/assets/types/ghost.svg',
+      'dragon': '/assets/types/dragon.svg',   'dark': '/assets/types/dark.svg',
+      'steel': '/assets/types/steel.svg',     'fairy': '/assets/types/fairy.svg',
+      'fuego': '/assets/types/fire.svg',      'agua': '/assets/types/water.svg',
+      'planta': '/assets/types/grass.svg',    'eléctrico': '/assets/types/electric.svg',
+      'hielo': '/assets/types/ice.svg',       'lucha': '/assets/types/fighting.svg',
+      'veneno': '/assets/types/poison.svg',   'tierra': '/assets/types/ground.svg',
+      'volador': '/assets/types/flying.svg',  'psíquico': '/assets/types/psychic.svg',
+      'bicho': '/assets/types/bug.svg',       'roca': '/assets/types/rock.svg',
+      'fantasma': '/assets/types/ghost.svg',  'dragón': '/assets/types/dragon.svg',
+      'siniestro': '/assets/types/dark.svg',  'acero': '/assets/types/steel.svg',
+      'hada': '/assets/types/fairy.svg',
+      'elctrico': '/assets/types/electric.svg','psquico': '/assets/types/psychic.svg',
+      'dragn': '/assets/types/dragon.svg',    'insecto': '/assets/types/bug.svg',
+      'pelea': '/assets/types/fighting.svg',
+    };
+    return map[type.toLowerCase()] ?? '';
   }
 
-  getBaseStat(species: string, stat: string): number {
-    const p = this.teambuilder.pokemonList().find(p => p.name === species);
-    return p?.baseStats?.[stat.toLowerCase()] || 0;
+  getItemSprite(itemKey: string): string {
+    if (!itemKey) return '';
+    const list = this.itemList();
+    const item = list.find(i => i.key === itemKey) ||
+                 list.find(i => i.name?.toLowerCase() === itemKey.toLowerCase());
+    return item?.sprite || '';
   }
 
-  calculateStat(member: any, statName: string): number {
-    const base = this.getBaseStat(member.species, statName);
-    const ev = member.evs[statName.toLowerCase()] || 0;
-    const iv = member.ivs[statName.toLowerCase()] || 31;
-    const level = member.level || 50;
-    
+  getBaseStat(pokeKey: string, stat: string): number {
+    const p = this.teambuilder.pokemonList().find(p => p.key === pokeKey || p.name === pokeKey);
+    return (p?.baseStats as any)?.[stat.toLowerCase()] || 0;
+  }
+
+  calculateStat(member: any, statKey: string): number {
+    if (!member?.species) return 0;
+    const base = this.getBaseStat(member.species, statKey);
+    const ev = Number(member.evs?.[statKey] || 0);
+    const nature = this.natures.find(n => n.key === member.nature || n.name === member.nature);
     let natureMod = 1;
-    const natureName = member.nature.toLowerCase();
-    const translatedName = this.natureMap[natureName] || member.nature;
-    const nature = this.natures.find(n => n.name.toLowerCase() === translatedName.toLowerCase());
-    
     if (nature && nature.increasedStat !== nature.decreasedStat) {
-      if (nature.increasedStat.toLowerCase() === statName.toLowerCase()) natureMod = 1.1;
-      if (nature.decreasedStat.toLowerCase() === statName.toLowerCase()) natureMod = 0.9;
+      if (nature.increasedStat?.toLowerCase() === statKey) natureMod = 1.1;
+      if (nature.decreasedStat?.toLowerCase() === statKey) natureMod = 0.9;
     }
-
-    if (statName.toLowerCase() === 'hp') {
-      return Math.floor(((2 * base + iv + Math.floor(ev / 4)) * level) / 100) + level + 10;
-    } else {
-      return Math.floor((Math.floor(((2 * base + iv + Math.floor(ev / 4)) * level) / 100) + 5) * natureMod);
-    }
+    if (statKey === 'hp') return base === 1 ? 1 : Math.floor(base + ev + 75);
+    return Math.floor((base + ev + 20) * natureMod);
   }
 
   getNatureEffect(member: any, stat: string): 'up' | 'down' | 'neutral' {
-    if (!member || !member.nature || !this.natures.length) return 'neutral';
-    
-    const natureName = member.nature.toLowerCase();
-    const translatedName = this.natureMap[natureName] || member.nature;
-    
-    const nature = this.natures.find(n => n.name.toLowerCase() === translatedName.toLowerCase());
+    if (!member?.nature || !this.natures.length) return 'neutral';
+    const nature = this.natures.find(n => n.key === member.nature || n.name === member.nature);
     if (!nature || nature.increasedStat === nature.decreasedStat) return 'neutral';
-    if (nature.increasedStat.toLowerCase() === stat.toLowerCase()) return 'up';
-    if (nature.decreasedStat.toLowerCase() === stat.toLowerCase()) return 'down';
+    if (nature.increasedStat?.toLowerCase() === stat) return 'up';
+    if (nature.decreasedStat?.toLowerCase() === stat) return 'down';
     return 'neutral';
   }
 
-  getNatureInfo(member: any): { up: string, down: string } {
-    if (!member || !member.nature || !this.natures.length) return { up: '', down: '' };
-    
-    const natureName = member.nature.toLowerCase();
-    const translatedName = this.natureMap[natureName] || member.nature;
-    
-    const nature = this.natures.find(n => n.name.toLowerCase() === translatedName.toLowerCase());
-    if (!nature || nature.increasedStat === nature.decreasedStat) return { up: '', down: '' };
-    return { 
-      up: this.formatStat(nature.increasedStat), 
-      down: this.formatStat(nature.decreasedStat) 
-    };
+  emptyMoves(count: number): any[] {
+    return Array(Math.max(0, 4 - count));
+  }
+
+  emptySlots(count: number): any[] {
+    return Array(Math.max(0, 6 - count));
   }
 
   editPokemon(event: MouseEvent, index: number) {

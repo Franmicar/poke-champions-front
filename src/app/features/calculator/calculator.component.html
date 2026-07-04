@@ -1,10 +1,9 @@
 <div class="calc-container">
   <div class="glass-panel">
     <header class="calc-header">
-      <h1>CHAMPIONS CALCULATOR</h1>
+      <h1>{{ 'ui.calculator.title' | translate }}</h1>
       <div class="field-settings">
-        <!-- Field settings like Weather, Terrain, etc. -->
-        <button class="btn-field">Field Settings</button>
+        <button class="btn-field">{{ 'ui.calculator.field_settings' | translate }}</button>
       </div>
     </header>
 
@@ -17,18 +16,30 @@
           </div>
             <div class="poke-info">
               <select [(ngModel)]="attacker.name" (change)="onPokemonChange('attacker')" class="poke-search">
-                <option value="">Seleccionar Pokémon</option>
-                <option *ngFor="let p of pokemons" [value]="p.name">{{p.name}}</option>
+                <option value="">{{ 'ui.teambuilder.select_pokemon' | translate }}</option>
+                <option *ngFor="let p of pokemons" [value]="p.key">{{ p.key | translate }}</option>
               </select>
               <div class="type-badges">
-              <span *ngFor="let type of attacker.types" [class]="'type-' + type.toLowerCase()">{{type}}</span>
+                <span *ngFor="let type of attacker.types" [class]="'type-' + (type.includes('.') ? type.split('.')[1] : type).toLowerCase()">{{ type | translate }}</span>
+              </div>
+               
+               <!-- Selectores adicionales -->
+               <div class="extra-selectors">
+                 <select [(ngModel)]="attacker.ability" (change)="recalculate()" class="calc-select-sm">
+                   <option value="">{{ 'ui.teambuilder.ability' | translate }}</option>
+                   <option *ngFor="let abi of attacker.abilities" [value]="abi">{{ abi | translate }}</option>
+                 </select>
+                 <select [(ngModel)]="attacker.nature" (change)="recalculate()" class="calc-select-sm">
+                   <option *ngFor="let n of natures" [value]="n.key">{{ n.key | translate }}</option>
+                 </select>
+                 <input [(ngModel)]="attacker.item" (change)="recalculate()" list="items-list" [placeholder]="'ui.teambuilder.item' | translate" class="calc-input-sm">
+               </div>
             </div>
-          </div>
         </div>
 
         <div class="stats-panel">
           <div class="stat-row" *ngFor="let stat of statKeys">
-            <label>{{stat.toUpperCase()}}</label>
+            <label>{{ ('stats.' + stat) | translate }}</label>
             <input type="number" [(ngModel)]="$any(attacker.evs)[stat]" (input)="recalculate()">
             <div class="stat-bar">
               <div class="bar-fill" [style.width]="getStatBarWidth(attacker, $any(stat))"></div>
@@ -40,8 +51,8 @@
         <div class="moves-panel">
           <div class="move-slot" *ngFor="let i of [0,1,2,3]">
              <select [(ngModel)]="attacker.moves[i]" (change)="recalculate()" class="move-search">
-               <option value="">Seleccionar Movimiento</option>
-               <option *ngFor="let m of getFilteredMoves(attacker.name)" [value]="m.name">{{m.name}}</option>
+               <option value="">{{ 'ui.common.select_move' | translate }}</option>
+               <option *ngFor="let m of getFilteredMoves(attacker.name)" [value]="m.key">{{ m.key | translate }}</option>
              </select>
           </div>
         </div>
@@ -51,7 +62,7 @@
       <section class="results-section">
         <div class="damage-display">
           <div class="damage-percent">{{result?.koChance || '0%'}}</div>
-          <p class="damage-range">{{result?.description || 'Select moves to calculate'}}</p>
+          <p class="damage-range">{{result?.description || ('ui.calculator.placeholder' | translate)}}</p>
         </div>
         <div class="health-viz">
            <div class="health-bar defender-health">
@@ -68,18 +79,30 @@
           </div>
           <div class="poke-info">
             <select [(ngModel)]="defender.name" (change)="onPokemonChange('defender')" class="poke-search">
-              <option value="">Seleccionar Pokémon</option>
-              <option *ngFor="let p of pokemons" [value]="p.name">{{p.name}}</option>
+              <option value="">{{ 'ui.teambuilder.select_pokemon' | translate }}</option>
+              <option *ngFor="let p of pokemons" [value]="p.key">{{ p.key | translate }}</option>
             </select>
-            <div class="type-badges">
-              <span *ngFor="let type of defender.types" [class]="'type-' + type.toLowerCase()">{{type}}</span>
-            </div>
-          </div>
+             <div class="type-badges">
+               <span *ngFor="let type of defender.types" [class]="'type-' + (type.includes('.') ? type.split('.')[1] : type).toLowerCase()">{{ type | translate }}</span>
+             </div>
+
+             <!-- Selectores adicionales -->
+             <div class="extra-selectors">
+               <select [(ngModel)]="defender.ability" (change)="recalculate()" class="calc-select-sm">
+                 <option value="">{{ 'ui.teambuilder.ability' | translate }}</option>
+                 <option *ngFor="let abi of defender.abilities" [value]="abi">{{ abi | translate }}</option>
+               </select>
+               <select [(ngModel)]="defender.nature" (change)="recalculate()" class="calc-select-sm">
+                 <option *ngFor="let n of natures" [value]="n.key">{{ n.key | translate }}</option>
+               </select>
+               <input [(ngModel)]="defender.item" (change)="recalculate()" list="items-list" [placeholder]="'ui.teambuilder.item' | translate" class="calc-input-sm">
+             </div>
+           </div>
         </div>
 
         <div class="stats-panel">
           <div class="stat-row" *ngFor="let stat of statKeys">
-            <label>{{stat.toUpperCase()}}</label>
+            <label>{{ ('stats.' + stat) | translate }}</label>
             <input type="number" [(ngModel)]="$any(defender.evs)[stat]" (input)="recalculate()">
             <div class="stat-bar">
               <div class="bar-fill" [style.width]="getStatBarWidth(defender, $any(stat))"></div>
@@ -91,3 +114,7 @@
     </div>
   </div>
 </div>
+
+<datalist id="items-list">
+  <option *ngFor="let item of itemList" [value]="item.key">{{ item.key | translate }}</option>
+</datalist>

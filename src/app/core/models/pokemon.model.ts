@@ -8,9 +8,10 @@ export interface StatPoints {
   [key: string]: number;
 }
 
-export interface PokemonData {
+ export interface PokemonData {
   id: string;
   name: string;
+  key: string;
   types: string[];
   baseStats: StatPoints;
   abilities: string[];
@@ -26,11 +27,8 @@ export interface TeamMember {
   ability: string;
   nature: string;
   evs: StatPoints;
-  ivs: StatPoints;
   moves: string[];
-  teraType: string;
   gender?: string;
-  level?: number;
 }
 
 export interface Team {

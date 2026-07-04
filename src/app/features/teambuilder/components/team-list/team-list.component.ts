@@ -1,20 +1,21 @@
-import { Component, inject, signal, computed } from '@angular/core';
+ import { Component, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TeambuilderService } from '../../teambuilder.service';
 import { TeamCardComponent } from '../../../../shared/components/team-card/team-card.component';
 import { AppCardComponent } from '../../../../shared/components/card/card.component';
+ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-team-list',
   standalone: true,
-  imports: [CommonModule, TeamCardComponent],
+    imports: [CommonModule, TeamCardComponent, TranslatePipe],
   template: `
     <div class="w-full px-8 pb-12">
       <!-- Header Area -->
       <div class="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-12 max-w-[1600px] mx-auto">
         <div>
-          <h1 class="text-4xl font-black text-white tracking-tight mb-2">Panel de Entrenador</h1>
-          <p class="text-slate-500 text-sm">Gestiona y analiza tus combinaciones estratégicas para la temporada actual.</p>
+          <h1 class="text-4xl font-black text-white tracking-tight mb-2">{{ 'ui.teambuilder.dashboard_title' | translate }}</h1>
+          <p class="text-slate-500 text-sm">{{ 'ui.teambuilder.dashboard_subtitle' | translate }}</p>
         </div>
       </div>
 
@@ -42,15 +43,16 @@ import { AppCardComponent } from '../../../../shared/components/card/card.compon
             </svg>
           </div>
           <div class="text-center">
-            <h3 class="text-xl font-bold text-slate-300 group-hover:text-white">Crear Nuevo Equipo</h3>
+            <h3 class="text-xl font-bold text-slate-300 group-hover:text-white">{{ 'ui.teambuilder.create_new_team' | translate }}</h3>
           </div>
         </button>
       </div>
     </div>
   `
 })
-export class TeamListComponent {
+ export class TeamListComponent {
   private teambuilder = inject(TeambuilderService);
+  private translate = inject(TranslateService);
 
   searchQuery = signal('');
 
@@ -70,8 +72,9 @@ export class TeamListComponent {
     this.teambuilder.selectTeam(id);
   }
 
-  deleteTeam(id: string) {
-    if (confirm('Are you sure you want to delete this team?')) {
+   deleteTeam(id: string) {
+    const confirmMsg = this.translate.instant('ui.teambuilder.delete_confirm');
+    if (confirm(confirmMsg)) {
       this.teambuilder.deleteTeam(id);
     }
   }

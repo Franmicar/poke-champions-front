@@ -26,7 +26,38 @@
 
 .nav-links {
   display: flex;
-  gap: 2rem;
+  gap: 1.5rem;
+  align-items: center;
+}
+
+.lang-selector {
+  display: flex;
+  gap: 0.5rem;
+  margin-left: 1rem;
+  padding-left: 1rem;
+  border-left: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.lang-selector button {
+  background: none;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  color: #ccc;
+  padding: 0.2rem 0.5rem;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 0.75rem;
+  transition: all 0.2s;
+}
+
+.lang-selector button:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: white;
+}
+
+.lang-selector button.active {
+  background: #ff3e3e;
+  border-color: #ff3e3e;
+  color: white;
 }
 
 .nav-links a {

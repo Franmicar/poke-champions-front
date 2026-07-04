@@ -1,21 +1,27 @@
-import { Component, OnInit } from '@angular/core';
+ import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { CalculatorService, Pokemon, Move } from '../../core/services/calculator.service';
+ import { CalculatorService, Pokemon, Move, Ability, Nature } from '../../core/services/calculator.service';
+ import { TranslatePipe } from '@ngx-translate/core';
+import { TranslationService } from '../../core/services/translation.service';
 
 export type StatKey = 'hp' | 'atk' | 'def' | 'spa' | 'spd' | 'spe';
 
 @Component({
   selector: 'app-calculator',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+    imports: [CommonModule, FormsModule, TranslatePipe],
   templateUrl: './calculator.component.html',
   styleUrl: './calculator.component.css'
 })
 export class CalculatorComponent implements OnInit {
-  pokemons: Pokemon[] = [];
+  calcService = inject(CalculatorService);
+  translation = inject(TranslationService);
+
+   pokemons: Pokemon[] = [];
   moves: Move[] = [];
-  abilities: string[] = [];
+  natures: Nature[] = [];
+  itemList: any[] = [];
 
   statKeys: string[] = ['hp', 'atk', 'def', 'spa', 'spd', 'spe'];
 
@@ -23,9 +29,9 @@ export class CalculatorComponent implements OnInit {
   defender: any = this.getDefaultPokeState();
   result: any = null;
 
-  constructor(private calcService: CalculatorService) {}
+   constructor() {}
 
-  ngOnInit() {
+   ngOnInit() {
     this.calcService.getPokemons().subscribe(data => {
       this.pokemons = data;
       this.onPokemonChange('attacker');
@@ -36,20 +42,25 @@ export class CalculatorComponent implements OnInit {
       this.moves = data;
     });
 
-    this.calcService.getAbilities().subscribe(data => {
-      this.abilities = data;
+    this.calcService.getNatures().subscribe(data => {
+      this.natures = data;
+    });
+
+    this.calcService.getItems().subscribe(data => {
+      this.itemList = data;
     });
   }
 
-  getDefaultPokeState() {
+    getDefaultPokeState() {
     return {
-      name: 'Venusaur',
+      name: 'pokemon.venusaur',
       level: 100,
-      types: ['Grass', 'Poison'],
+      types: ['type.grass', 'type.poison'],
       evs: { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 } as Record<StatKey, number>,
       ivs: { hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31 } as Record<StatKey, number>,
-      nature: 'Serious',
+      nature: 'nature.serious',
       ability: '',
+      abilities: [] as string[],
       item: '',
       moves: ['', '', '', ''],
       hpPercent: 100,
@@ -57,13 +68,14 @@ export class CalculatorComponent implements OnInit {
     };
   }
 
-  onPokemonChange(side: 'attacker' | 'defender') {
+    onPokemonChange(side: 'attacker' | 'defender') {
     const sideData = side === 'attacker' ? this.attacker : this.defender;
-    const pokeData = this.pokemons.find(p => p.name === sideData.name);
+    const pokeData = this.pokemons.find(p => p.key === sideData.name);
     if (pokeData) {
       sideData.types = pokeData.types;
       sideData.baseStats = pokeData.baseStats;
-      sideData.ability = (pokeData.abilities && pokeData.abilities.length > 0) ? pokeData.abilities[0] : '';
+      sideData.abilities = pokeData.abilities || [];
+      sideData.ability = (sideData.abilities.length > 0) ? sideData.abilities[0] : '';
     }
     this.recalculate();
   }
@@ -95,42 +107,34 @@ export class CalculatorComponent implements OnInit {
     });
   }
 
-  getPokemonSprite(name: string) {
-    if (!name) return '';
-    let id = name.toLowerCase().replace(/ /g, '-').replace(/'/g, '');
-    
-    // Convert "mega-charizard-x" to "charizard-megax"
-    if (id.startsWith('mega-')) {
-      const base = id.replace('mega-', '');
-      if (base.endsWith('-x')) id = base.replace('-x', '-megax');
-      else if (base.endsWith('-y')) id = base.replace('-y', '-megay');
-      else id = base + '-mega';
-    }
-    // Handle "charizard-mega-x"
-    else if (id.includes('-mega-x')) id = id.replace('-mega-x', '-megax');
-    else if (id.includes('-mega-y')) id = id.replace('-mega-y', '-megay');
-    
-    return `https://play.pokemonshowdown.com/sprites/ani/${id}.gif`;
+    getPokemonSprite(pokeKey: string) {
+    if (!pokeKey) return 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/poke-ball.png';
+    const pokeData = this.pokemons.find(p => p.key === pokeKey);
+    if (pokeData && pokeData.sprite3d) return pokeData.sprite3d;
+    if (pokeData && pokeData.spriteIcon) return pokeData.spriteIcon;
+
+    const id = pokeKey.includes('.') ? pokeKey.split('.')[1] : pokeKey;
+    const formattedId = id.replace(/_/g, '-');
+    return `https://play.pokemonshowdown.com/sprites/ani/${formattedId}.gif`;
   }
 
-  getFilteredMoves(pokemonName: string): Move[] {
-    const poke = this.pokemons.find(p => p.name === pokemonName);
+   getFilteredMoves(pokeKey: string): Move[] {
+    const poke = this.pokemons.find(p => p.key === pokeKey);
     if (!poke || !poke.learnset) return this.moves;
     
-    // Filter moves based on learnset names (case insensitive)
     return this.moves.filter(m => 
-      poke.learnset.some((l: string) => l.toLowerCase() === m.name.toLowerCase())
+      poke.learnset.some((l: string) => l === m.key || l === m.name)
     );
   }
 
   getFinalStat(poke: any, stat: string): number {
     if (!poke.baseStats) return 0;
-    const base = poke.baseStats[stat as StatKey];
-    const ev = poke.evs[stat as StatKey];
+    const base = Number(poke.baseStats[stat as StatKey]) || 0;
+    const ev = Number(poke.evs[stat as StatKey]) || 0;
     
     // Champions formula (from backend service)
     if (stat === 'hp') {
-      return base === 1 ? 1 : base + ev + 75;
+      return base === 1 ? 1 : Math.floor(base + ev + 75);
     }
     return Math.floor(base + ev + 20);
   }

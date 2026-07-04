@@ -4,6 +4,7 @@ import { Observable } from 'rxjs';
 
 export interface Pokemon {
   name: string;
+  key: string;
   types: string[];
   baseStats: {
     hp: number;
@@ -15,19 +16,31 @@ export interface Pokemon {
   };
   abilities: string[];
   learnset: string[];
+  sprite3d?: string;
+  spriteIcon?: string;
 }
 
 export interface Move {
   name: string;
+  key: string;
   type: string;
   category: string;
   power: number;
   accuracy: number;
+  pp: number;
   flags: any;
+}
+
+export interface Ability {
+  name: string;
+  key: string;
+  description?: string;
+  shortDescription?: string;
 }
 
 export interface Nature {
   name: string;
+  key: string;
   nameEn: string;
   increasedStat: string;
   decreasedStat: string;
@@ -49,8 +62,8 @@ export class CalculatorService {
     return this.http.get<Move[]>(`${this.apiUrl}/pokedex/moves`);
   }
 
-  getAbilities(): Observable<string[]> {
-    return this.http.get<string[]>(`${this.apiUrl}/pokedex/abilities`);
+  getAbilities(): Observable<Ability[]> {
+    return this.http.get<Ability[]>(`${this.apiUrl}/pokedex/abilities`);
   }
 
   getNatures(): Observable<Nature[]> {
